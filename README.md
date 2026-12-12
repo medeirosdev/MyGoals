@@ -1,6 +1,6 @@
 # MyGoals
 
-Planejador visual de metas de vida. Você monta um **mapa** que vai de onde está hoje (ações, hábitos) até onde quer chegar (a visão), com trajetórias lineares e não lineares: bifurcações, caminhos alternativos e pré-requisitos.
+Planejador visual de metas de vida. Você planeja **de trás para frente**: começa pelo destino (a visão, à esquerda do mapa) e vai desdobrando o que precisa até chegar nas ações de hoje (à direita). As trajetórias podem ser lineares ou não lineares, com bifurcações, caminhos alternativos e pré-requisitos.
 
 Desktop para **Linux e Windows** (Tauri 2 + React + React Flow). Os dados ficam só no seu computador.
 
@@ -8,10 +8,10 @@ Desktop para **Linux e Windows** (Tauri 2 + React + React Flow). Os dados ficam 
 
 - **Primeira vez:** responda as 3 perguntas (Onde quero chegar? O que gostaria de fazer da vida? Com o que gostaria de trabalhar?) e o primeiro esboço do mapa é criado.
 - **Criar itens:** use a paleta embaixo, dê um duplo clique no fundo ou use os atalhos.
-- **Quebrar uma meta:** selecione o item e aperte **Tab**. Isso cria uma parte menor já ligada a ele (Visão → Meta grande → média → pequena → Ação).
-- **Ligar itens:** arraste da bolinha à direita de um card até outro. Clique na ligação para mudar o tipo:
-  - *Contribui para*: o progresso sobe automaticamente.
-  - *Pré-requisito de*: o destino mostra "Aguardando" até a origem ser concluída.
+- **Quebrar uma meta:** selecione o item e aperte **Tab**. Isso cria, à direita, uma parte menor já ligada a ele (Visão → Meta grande → média → pequena → Ação).
+- **Ligar itens:** toda seta se lê como **"precisa de"**. Arraste da bolinha à direita de um item até o item de que ele precisa. Clique na ligação para mudar o tipo:
+  - *Precisa de*: o progresso das partes sobe automaticamente até a visão.
+  - *Precisa antes*: o item mostra "Aguardando" até o outro ser concluído.
   - *Alternativa a*: plano B, com linha pontilhada.
 - **Decisões:** use um nó *Decisão* com várias ligações saindo dele, e escreva a condição de cada caminho no rótulo da ligação.
 - **Mapas:** crie vários na barra lateral, por exemplo três versões alternativas da sua vida.
