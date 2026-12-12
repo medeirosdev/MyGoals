@@ -16,6 +16,7 @@ Desktop para **Linux e Windows** (Tauri 2 + React + React Flow). Os dados ficam 
 - **Decisões:** use um nó *Decisão* com várias ligações saindo dele, e escreva a condição de cada caminho no rótulo da ligação.
 - **Mapas:** crie vários na barra lateral, por exemplo três versões alternativas da sua vida.
 - **Áreas da vida:** clique numa área na barra lateral para destacá-la no mapa.
+- **Tags:** até 3 por card, cada uma com uma cor (ex.: "Precisa de Pós", "Urgente"). Crie digitando no campo **Tags** dos detalhes; as tags ficam numa biblioteca compartilhada entre todos os mapas. Clique numa tag do card para renomear, trocar a cor ou excluir (vale para todos os cards). Na barra lateral, clique numa tag para destacar no mapa os cards que a têm.
 
 ### Atalhos
 
