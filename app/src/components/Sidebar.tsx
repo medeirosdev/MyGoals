@@ -25,6 +25,9 @@ export function Sidebar() {
   const renameBoard = useStore((s) => s.renameBoard);
   const deleteBoard = useStore((s) => s.deleteBoard);
   const areaFilter = useStore((s) => s.areaFilter);
+  const tagFilter = useStore((s) => s.tagFilter);
+  const setTagFilter = useStore((s) => s.setTagFilter);
+  const tags = useStore((s) => s.tags);
   const setAreaFilter = useStore((s) => s.setAreaFilter);
   const settings = useStore((s) => s.settings);
   const setSettings = useStore((s) => s.setSettings);
@@ -38,7 +41,11 @@ export function Sidebar() {
   useEffect(loadProviders, [loadProviders]);
 
   const counts = new Map<string, number>();
-  board.nodes.forEach((n) => counts.set(n.data.area, (counts.get(n.data.area) ?? 0) + 1));
+  const tagCounts = new Map<string, number>();
+  board.nodes.forEach((n) => {
+    counts.set(n.data.area, (counts.get(n.data.area) ?? 0) + 1);
+    n.data.tags?.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1));
+  });
 
   const current = providers?.find((p) => p.id === settings.aiProvider);
   const statusColor =
@@ -177,6 +184,30 @@ export function Sidebar() {
             <span className="dot" style={{ background: AREAS[a].color }} />
             <span className="label">{AREAS[a].label}</span>
             <span className="count">{counts.get(a) || ""}</span>
+          </button>
+        ))}
+
+        <div className="side-head" style={{ marginTop: 16 }}>
+          <span className="eyebrow">Tags</span>
+          {tagFilter && (
+            <button className="btn btn-sm btn-ghost" onClick={() => setTagFilter(null)}>
+              Mostrar todas
+            </button>
+          )}
+        </div>
+        {tags.length === 0 && (
+          <span className="side-empty">Adicione tags nos detalhes de um card, como “Precisa de Pós”.</span>
+        )}
+        {tags.map((t) => (
+          <button
+            key={t.id}
+            className={`side-item ${tagFilter === t.id ? "active" : ""} ${tagFilter && tagFilter !== t.id ? "dimmed" : ""}`}
+            onClick={() => setTagFilter(tagFilter === t.id ? null : t.id)}
+            title="Destacar os cards com esta tag"
+          >
+            <span className="dot tag-dot" style={{ background: t.color }} />
+            <span className="label">{t.name}</span>
+            <span className="count">{tagCounts.get(t.id) || ""}</span>
           </button>
         ))}
       </div>

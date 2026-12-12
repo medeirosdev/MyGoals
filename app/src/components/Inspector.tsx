@@ -18,6 +18,7 @@ import { useActiveBoard, useStore } from "../store";
 import type { GoalEdge, GoalNode } from "../types";
 import { useAiRequest } from "./AiPanel";
 import { DerivedContext } from "./GoalNode";
+import { TagPicker } from "./Tags";
 
 export function Inspector() {
   const board = useActiveBoard();
@@ -72,6 +73,8 @@ function NodeInspector({ node }: { node: GoalNode }) {
         onFocus={snapshot}
         onChange={(e) => set({ title: e.target.value })}
       />
+
+      <TagPicker node={node} />
 
       <div className="field">
         <span className="eyebrow">Tipo</span>

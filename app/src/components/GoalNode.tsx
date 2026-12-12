@@ -4,7 +4,8 @@ import { createContext, memo, useContext } from "react";
 import { AREAS, KINDS, kindLabel } from "../constants";
 import type { Derived } from "../graph";
 import { useStore } from "../store";
-import type { GoalNode as GoalNodeType } from "../types";
+import type { GoalNode as GoalNodeType, Tag } from "../types";
+import { TagPill } from "./Tags";
 
 export const DerivedContext = createContext<Derived>({
   progress: new Map(),
@@ -31,6 +32,8 @@ export function formatDeadline(iso: string): { text: string; late: boolean; soon
 function GoalNodeView({ id, data, selected }: NodeProps<GoalNodeType>) {
   const derived = useContext(DerivedContext);
   const areaFilter = useStore((s) => s.areaFilter);
+  const tagFilter = useStore((s) => s.tagFilter);
+  const library = useStore((s) => s.tags);
   const updateNode = useStore((s) => s.updateNode);
   const snapshot = useStore((s) => s.snapshot);
 
@@ -51,7 +54,7 @@ function GoalNodeView({ id, data, selected }: NodeProps<GoalNodeType>) {
     small ? "small" : "",
     selected ? "selected" : "",
     done ? "done" : "",
-    areaFilter && areaFilter !== data.area ? "dimmed" : "",
+    (areaFilter && areaFilter !== data.area) || (tagFilter && !data.tags?.includes(tagFilter)) ? "dimmed" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -88,6 +91,17 @@ function GoalNodeView({ id, data, selected }: NodeProps<GoalNodeType>) {
       </div>
 
       <div className="gnode-title">{data.title || "Sem título"}</div>
+
+      {data.tags && data.tags.length > 0 && (
+        <div className="gnode-tags">
+          {data.tags
+            .map((id) => library.find((t) => t.id === id))
+            .filter((t): t is Tag => !!t)
+            .map((t) => (
+              <TagPill key={t.id} tag={t} small />
+            ))}
+        </div>
+      )}
 
       {(deadline || data.metric || blocked || data.status !== "todo") && (
         <div className="gnode-meta">
