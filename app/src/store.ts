@@ -1,7 +1,7 @@
 import { addEdge, type Connection, type EdgeChangeset, type NodeChangeset, type Viewport } from "@xyflow/react";
 import { nanoid } from "nanoid";
 import { create } from "zustand";
-import { defaultData } from "./constants";
+import { defaultData, MAX_TAGS, TAG_COLORS } from "./constants";
 import { avoidOverlaps, mirrorX } from "./graph";
 import type {
   AppData,
@@ -15,6 +15,7 @@ import type {
   LinkData,
   NodeKind,
   Settings,
+  Tag,
 } from "./types";
 
 interface Snapshot {
@@ -35,6 +36,8 @@ interface State {
 
   rightPanel: RightPanel;
   areaFilter: AreaId | null;
+  tagFilter: string | null;
+  tags: Tag[];
 
   // ciclo de vida
   hydrate: (data: AppData | null) => void;
@@ -75,6 +78,13 @@ interface State {
   // ui
   setRightPanel: (p: RightPanel) => void;
   setAreaFilter: (a: AreaId | null) => void;
+  setTagFilter: (id: string | null) => void;
+
+  // tags
+  createTag: (name: string, color?: string) => string;
+  updateTag: (id: string, patch: Partial<Omit<Tag, "id">>) => void;
+  deleteTag: (id: string) => void;
+  toggleNodeTag: (nodeId: string, tagId: string) => void;
   setSettings: (s: Partial<Settings>) => void;
 }
 
@@ -134,6 +144,8 @@ export const useStore = create<State>((set, get) => {
     future: [],
     rightPanel: null,
     areaFilter: null,
+    tagFilter: null,
+    tags: [],
 
     hydrate: (loadedData) => {
       if (loadedData) {
@@ -153,6 +165,7 @@ export const useStore = create<State>((set, get) => {
           loaded: true,
           boards: data.boards,
           activeBoardId,
+          tags: data.tags ?? [],
           settings: { aiProvider: "claude", aiModel: "", ...(data.settings as Partial<Settings> | undefined) },
         });
       } else {
@@ -167,6 +180,7 @@ export const useStore = create<State>((set, get) => {
         version: 2,
         activeBoardId: s.activeBoardId,
         settings: s.settings,
+        tags: s.tags,
         // seleção e medidas são estado de tela: não precisam ir para o arquivo
         boards: s.boards.map((b) => ({
           ...b,
@@ -297,10 +311,53 @@ export const useStore = create<State>((set, get) => {
         return { boards, activeBoardId, past: [], future: [] };
       }),
 
-    switchBoard: (id) => set({ activeBoardId: id, past: [], future: [], areaFilter: null }),
+    switchBoard: (id) => set({ activeBoardId: id, past: [], future: [], areaFilter: null, tagFilter: null }),
 
     setRightPanel: (rightPanel) => set({ rightPanel }),
     setAreaFilter: (areaFilter) => set({ areaFilter }),
+    setTagFilter: (tagFilter) => set({ tagFilter }),
+
+    createTag: (name, color) => {
+      const s = get();
+      const existing = s.tags.find((t) => t.name.toLowerCase() === name.trim().toLowerCase());
+      if (existing) return existing.id;
+      const tag: Tag = {
+        id: `t-${nanoid(6)}`,
+        name: name.trim(),
+        color: color ?? TAG_COLORS[s.tags.length % TAG_COLORS.length],
+      };
+      set({ tags: [...s.tags, tag] });
+      return tag.id;
+    },
+
+    updateTag: (id, patch) => set((s) => ({ tags: s.tags.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
+
+    /** Remove a tag da biblioteca e de todos os cards, em todos os mapas. */
+    deleteTag: (id) =>
+      set((s) => ({
+        tags: s.tags.filter((t) => t.id !== id),
+        tagFilter: s.tagFilter === id ? null : s.tagFilter,
+        boards: s.boards.map((b) =>
+          b.nodes.some((n) => n.data.tags?.includes(id))
+            ? {
+                ...b,
+                nodes: b.nodes.map((n) =>
+                  n.data.tags?.includes(id) ? { ...n, data: { ...n.data, tags: n.data.tags.filter((t) => t !== id) } } : n,
+                ),
+              }
+            : b,
+        ),
+      })),
+
+    toggleNodeTag: (nodeId, tagId) => {
+      const node = active()?.nodes.find((n) => n.id === nodeId);
+      if (!node) return;
+      const current = node.data.tags ?? [];
+      const has = current.includes(tagId);
+      if (!has && current.length >= MAX_TAGS) return;
+      get().snapshot();
+      get().updateNode(nodeId, { tags: has ? current.filter((t) => t !== tagId) : [...current, tagId] });
+    },
     setSettings: (s) => set((st) => ({ settings: { ...st.settings, ...s } })),
   };
 });

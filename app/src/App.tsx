@@ -49,7 +49,13 @@ function useAutosave() {
     };
     const unsub = useStore.subscribe((s, prev) => {
       if (!s.loaded) return;
-      if (s.boards === prev.boards && s.settings === prev.settings && s.activeBoardId === prev.activeBoardId) return;
+      if (
+        s.boards === prev.boards &&
+        s.settings === prev.settings &&
+        s.activeBoardId === prev.activeBoardId &&
+        s.tags === prev.tags
+      )
+        return;
       clearTimeout(timer);
       timer = setTimeout(flush, 500);
     });

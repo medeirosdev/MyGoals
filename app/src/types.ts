@@ -26,6 +26,14 @@ export interface GoalData extends Record<string, unknown> {
   why: string;
   metric: string;
   deadline: string; // yyyy-mm-dd ou ""
+  /** ids de tags da biblioteca global (no máximo MAX_TAGS) */
+  tags?: string[];
+}
+
+export interface Tag {
+  id: string;
+  name: string;
+  color: string;
 }
 
 export interface LinkData extends Record<string, unknown> {
@@ -59,4 +67,6 @@ export interface AppData {
   boards: Board[];
   activeBoardId: string;
   settings: Settings;
+  /** biblioteca de tags, compartilhada por todos os mapas */
+  tags?: Tag[];
 }

@@ -72,6 +72,22 @@ export const EDGE_KINDS: Record<EdgeKind, { label: string; hint: string }> = {
   alternative: { label: "Alternativa a", hint: "Caminho alternativo (plano B)" },
 };
 
+/** Cores das tags: escolhidas para ler bem sobre o fundo escuro. */
+export const TAG_COLORS = [
+  "#e5484d", // vermelho
+  "#f76b15", // laranja
+  "#ffb224", // âmbar
+  "#30a46c", // verde
+  "#12a594", // turquesa
+  "#05a2c2", // ciano
+  "#3e63dd", // azul
+  "#8e4ec6", // violeta
+  "#d6409f", // rosa
+  "#8b8d98", // cinza
+];
+
+export const MAX_TAGS = 3;
+
 export const EDGE_ORDER: EdgeKind[] = ["contributes", "precedes", "alternative"];
 
 export function kindLabel(d: Pick<GoalData, "kind" | "horizon">): string {
