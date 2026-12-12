@@ -2,7 +2,7 @@ import { addEdge, type Connection, type EdgeChangeset, type NodeChangeset, type 
 import { nanoid } from "nanoid";
 import { create } from "zustand";
 import { defaultData } from "./constants";
-import { avoidOverlaps } from "./graph";
+import { avoidOverlaps, mirrorX } from "./graph";
 import type {
   AppData,
   AreaId,
@@ -135,8 +135,17 @@ export const useStore = create<State>((set, get) => {
     rightPanel: null,
     areaFilter: null,
 
-    hydrate: (data) => {
-      if (data) {
+    hydrate: (loadedData) => {
+      if (loadedData) {
+        // v1 tinha a visão à direita: espelha para o destino ficar à esquerda.
+        const data: AppData =
+          loadedData.version === 1
+            ? {
+                ...loadedData,
+                version: 2,
+                boards: loadedData.boards.map((b) => ({ ...b, nodes: mirrorX(b.nodes), viewport: undefined })),
+              }
+            : loadedData;
         const activeBoardId = data.boards.some((b) => b.id === data.activeBoardId)
           ? data.activeBoardId
           : data.boards[0].id;
@@ -155,7 +164,7 @@ export const useStore = create<State>((set, get) => {
     toAppData: () => {
       const s = get();
       return {
-        version: 1,
+        version: 2,
         activeBoardId: s.activeBoardId,
         settings: s.settings,
         // seleção e medidas são estado de tela: não precisam ir para o arquivo

@@ -54,7 +54,8 @@ export interface Settings {
 }
 
 export interface AppData {
-  version: 1;
+  /** 2 = visão à esquerda (setas "precisa de") */
+  version: 1 | 2;
   boards: Board[];
   activeBoardId: string;
   settings: Settings;

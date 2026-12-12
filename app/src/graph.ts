@@ -122,3 +122,7 @@ export function avoidOverlaps(fresh: GoalNode[], existing: GoalNode[], gap = 18)
   });
 }
 
+/** Espelha o mapa na horizontal (usado ao migrar mapas antigos, que tinham a visão à direita). */
+export function mirrorX(nodes: GoalNode[]): GoalNode[] {
+  return nodes.map((n) => ({ ...n, position: { x: -(n.position.x + sizeOf(n).w), y: n.position.y } }));
+}
