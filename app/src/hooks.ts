@@ -53,14 +53,26 @@ export function useCanvasActions() {
         x: parent.position.x + sizeOf(parent).w + 110,
         y: parent.position.y + siblings * 118 - (siblings > 0 ? 40 : 0),
       };
-      useStore.getState().addNode({
+      const id = useStore.getState().addNode({
         ...spec,
         position,
         connectTo: parentId,
         patch: { area: parent.data.area === "purpose" && parent.data.kind === "vision" ? "general" : parent.data.area },
       });
+
+      // Se o item novo nasceu fora da área visível, a câmera vai até ele.
+      const created = activeBoard()?.nodes.find((n) => n.id === id);
+      const rect = document.querySelector(".canvas")?.getBoundingClientRect();
+      if (!created || !rect) return;
+      const { w, h } = sizeOf(created);
+      const tl = rf.flowToScreenPosition(created.position);
+      const br = rf.flowToScreenPosition({ x: created.position.x + w, y: created.position.y + h });
+      const visible = tl.x >= rect.left && tl.y >= rect.top && br.x <= rect.right && br.y <= rect.bottom - 70;
+      if (!visible) {
+        rf.setCenter(created.position.x + w / 2, created.position.y + h / 2, { zoom: rf.getZoom(), duration: 350 });
+      }
     },
-    [],
+    [rf],
   );
 
   const focusNode = useCallback(
