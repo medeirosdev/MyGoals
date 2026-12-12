@@ -117,7 +117,15 @@ export function AiPanel() {
     setBusy(k);
     try {
       const b = useStore.getState().boards.find((x) => x.id === board.id) ?? board;
-      const prompt = buildPrompt({ mode: sendMode, board: b, focusId, history, userText: t, progress: derived.progress });
+      const prompt = buildPrompt({
+        mode: sendMode,
+        board: b,
+        focusId,
+        history,
+        userText: t,
+        progress: derived.progress,
+        tags: useStore.getState().tags,
+      });
       const reply = await askAi(provider, prompt, settings.aiModel);
       push(k, { id: nanoid(6), role: "assistant", text: reply.message, reply, done: {} });
     } catch (e) {

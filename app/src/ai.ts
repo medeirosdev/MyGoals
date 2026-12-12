@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { AREAS, EDGE_KINDS, HORIZONS, KINDS, STATUSES, kindLabel } from "./constants";
 import { isTauri } from "./persist";
-import type { AiProvider, AreaId, Board, EdgeKind, GoalData, Horizon, NodeKind } from "./types";
+import type { AiProvider, AreaId, Board, EdgeKind, GoalData, Horizon, NodeKind, Tag } from "./types";
 
 export type AiMode = "plan" | "reflect" | "critique";
 
@@ -150,11 +150,13 @@ const MODE_RULES: Record<AiMode, string> = {
 - Sugira correções concretas em "updates" e, quando faltar uma etapa, em "new_nodes".`,
 };
 
-function describeNode(id: string, d: GoalData, progress?: number): string {
+function describeNode(id: string, d: GoalData, progress?: number, tags: Tag[] = []): string {
   const parts = [
     `[${id}] ${kindLabel(d)} · ${AREAS[d.area].label} · ${STATUSES[d.status].label}`,
     `  título: ${d.title}`,
   ];
+  const names = (d.tags ?? []).map((t) => tags.find((x) => x.id === t)?.name).filter(Boolean);
+  if (names.length) parts.push(`  tags: ${names.join(", ")}`);
   if (d.description) parts.push(`  descrição: ${d.description}`);
   if (d.why) parts.push(`  por quê: ${d.why}`);
   if (d.metric) parts.push(`  métrica: ${d.metric}`);
@@ -170,13 +172,14 @@ export function buildPrompt(opts: {
   history: ChatMessage[];
   userText: string;
   progress: Map<string, number>;
+  tags?: Tag[];
 }): string {
-  const { mode, board, focusId, history, userText, progress } = opts;
+  const { mode, board, focusId, history, userText, progress, tags = [] } = opts;
   const byId = new Map(board.nodes.map((n) => [n.id, n]));
   const focus = focusId ? byId.get(focusId) : undefined;
 
   const nodes = board.nodes.length
-    ? board.nodes.map((n) => describeNode(n.id, n.data, progress.get(n.id))).join("\n")
+    ? board.nodes.map((n) => describeNode(n.id, n.data, progress.get(n.id), tags)).join("\n")
     : "(mapa vazio)";
   const edges = board.edges.length
     ? board.edges
@@ -209,6 +212,7 @@ Como o mapa funciona:
 - Tipos de nó: vision (visão de vida), goal (meta, com horizonte long=grande 3–10 anos, mid=média ~1 ano, short=pequena mês/trimestre), milestone (marco), action (ação única), habit (hábito recorrente), decision (bifurcação).
 - Áreas: ${Object.entries(AREAS).map(([k, v]) => `${k}=${v.label}`).join(", ")}.
 - Ligações "A --contributes--> B": A contribui para B. "A --precedes--> B": A é pré-requisito de B. "A --alternative--> B": caminhos alternativos.
+- Tags são marcadores livres que a pessoa usa (ex.: "Precisa de Pós"); leve-as em conta, mas não invente tags novas.
 - Para campos que não se aplicam, use "" (texto) ou [] (listas). "horizon" só importa quando kind = goal.
 - Prazos no formato AAAA-MM-DD.
 
@@ -222,7 +226,7 @@ Ligações:
 ${edges}
 
 === FOCO ===
-${focus ? describeNode(focus.id, focus.data, progress.get(focus.id)) : "Nenhum nó selecionado: considere o mapa inteiro."}
+${focus ? describeNode(focus.id, focus.data, progress.get(focus.id), tags) : "Nenhum nó selecionado: considere o mapa inteiro."}
 
 ${convo ? `=== CONVERSA ATÉ AGORA ===\n${convo}\n` : ""}
 === MENSAGEM DA PESSOA ===
