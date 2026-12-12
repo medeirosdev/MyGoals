@@ -26,7 +26,7 @@ import {
   type ProviderInfo,
 } from "../ai";
 import { AREAS, HORIZONS, KINDS, kindLabel } from "../constants";
-import { NODE_WIDTH } from "../graph";
+import { sizeOf } from "../graph";
 import { useCanvasActions, useToast } from "../hooks";
 import { isTauri } from "../persist";
 import { makeEdge, makeNode, useActiveBoard, useStore } from "../store";
@@ -346,6 +346,7 @@ function materialize(items: AiNewNode[], board: { nodes: GoalNode[]; edges: Goal
   const edges: GoalEdge[] = [];
   const refIds: Record<string, string> = { ...known };
   const placed = new Map<string, { x: number; y: number }>(board.nodes.map((n) => [n.id, n.position]));
+  const widths = new Map<string, number>(board.nodes.map((n) => [n.id, sizeOf(n).w]));
   const childCount = new Map<string, number>();
   board.edges.forEach((e) => childCount.set(e.target, (childCount.get(e.target) ?? 0) + 1));
   const existing = new Set(board.nodes.map((n) => n.id));
@@ -381,13 +382,14 @@ function materialize(items: AiNewNode[], board: { nodes: GoalNode[]; edges: Goal
       if (target && !tpos && guard < 49) continue; // espera o alvo ser posicionado
       const n = target ? childCount.get(target) ?? 0 : nodes.length;
       node.position = tpos
-        ? { x: tpos.x - NODE_WIDTH - 110, y: tpos.y + n * 118 - (n > 0 ? 50 : 0) }
+        ? { x: tpos.x + (widths.get(target!) ?? 248) + 110, y: tpos.y + n * 118 - (n > 0 ? 50 : 0) }
         : { x: center.x + (n % 4) * 30, y: center.y + n * 118 };
       if (target) {
         childCount.set(target, n + 1);
         edges.push(makeEdge(node.id, target, it.edge_kind || "contributes"));
       }
       placed.set(node.id, node.position);
+      widths.set(node.id, sizeOf(node).w);
       nodes.push(node);
       pending.splice(i, 1);
       i--;

@@ -34,8 +34,8 @@ export function Inspector() {
         <MousePointerClick />
         <h3>Nada selecionado</h3>
         <p>
-          Clique em um item do mapa para ver e editar os detalhes. Arraste da bolinha à direita de um card até outro para
-          ligar os dois.
+          Clique em um item do mapa para ver e editar os detalhes. Para dizer que um item precisa de outro, arraste da
+          bolinha à direita dele até o outro.
         </p>
       </div>
     </div>
@@ -204,7 +204,7 @@ function NodeInspector({ node }: { node: GoalNode }) {
       </div>
 
       <div className="panel-actions">
-        <button className="btn" onClick={() => addChild(node.id)} title="Cria um item que contribui para este (Tab)">
+        <button className="btn" onClick={() => addChild(node.id)} title="Cria um item de que este precisa (Tab)">
           <GitBranchPlus /> Quebrar em partes <span className="kbd">Tab</span>
         </button>
         <button className="btn btn-danger" onClick={() => remove([node.id], [])} title="Excluir (Delete)">
@@ -221,8 +221,9 @@ function EdgeInspector({ edge }: { edge: GoalEdge }) {
   const snapshot = useStore((s) => s.snapshot);
   const remove = useStore((s) => s.removeElements);
   const kind = edge.data?.kind ?? "contributes";
-  const from = board.nodes.find((n) => n.id === edge.source);
-  const to = board.nodes.find((n) => n.id === edge.target);
+  // Na tela a seta vai de quem precisa (target nos dados) para o que é preciso (source).
+  const from = board.nodes.find((n) => n.id === edge.target);
+  const to = board.nodes.find((n) => n.id === edge.source);
 
   return (
     <div className="panel-body">

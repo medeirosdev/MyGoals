@@ -64,7 +64,8 @@ function GoalNodeView({ id, data, selected }: NodeProps<GoalNodeType>) {
 
   return (
     <div className={cls}>
-      <Handle className="gnode-handle" type="target" position={Position.Left} />
+      {/* O item maior fica à esquerda: a ligação sai do lado esquerdo da parte e chega no lado direito do todo. */}
+      <Handle className="gnode-handle" type="source" position={Position.Left} />
       <span className="gnode-stripe" style={{ background: area.color }} />
 
       <div className="gnode-head">
@@ -134,7 +135,7 @@ function GoalNodeView({ id, data, selected }: NodeProps<GoalNodeType>) {
         </div>
       )}
 
-      <Handle className="gnode-handle" type="source" position={Position.Right} />
+      <Handle className="gnode-handle" type="target" position={Position.Right} />
     </div>
   );
 }

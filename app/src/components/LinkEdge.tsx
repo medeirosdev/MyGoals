@@ -22,6 +22,8 @@ function LinkEdgeView(props: EdgeProps<GoalEdge>) {
     curvature: 0.35,
   });
   const color = selected ? "var(--primary-hover)" : s.color;
+  // Nos dados, source "contribui para" target. Na tela, a seta lê ao contrário:
+  // target "precisa de" source, então a ponta fica no lado do source.
   const marker = kind === "alternative" ? undefined : `url(#mg-arrow${selected ? "-sel" : ""})`;
 
   return (
@@ -29,7 +31,7 @@ function LinkEdgeView(props: EdgeProps<GoalEdge>) {
       <BaseEdge
         id={id}
         path={path}
-        markerEnd={marker}
+        markerStart={marker}
         interactionWidth={18}
         style={{
           stroke: color,

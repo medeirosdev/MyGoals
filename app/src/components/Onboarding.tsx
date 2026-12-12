@@ -25,17 +25,17 @@ export function Onboarding() {
   const create = () => {
     const nodes: GoalNode[] = [];
     const edges: GoalEdge[] = [];
-    const vision = makeNode("vision", { x: 640, y: 170 }, "long", {
+    const vision = makeNode("vision", { x: 120, y: 170 }, "long", {
       title: answers.where.trim() || "Minha visão de vida",
     });
     nodes.push(vision);
     if (answers.life.trim()) {
-      const n = makeNode("goal", { x: 220, y: 60 }, "long", { title: answers.life.trim(), area: "purpose" });
+      const n = makeNode("goal", { x: 540, y: 60 }, "long", { title: answers.life.trim(), area: "purpose" });
       nodes.push(n);
       edges.push(makeEdge(n.id, vision.id));
     }
     if (answers.work.trim()) {
-      const n = makeNode("goal", { x: 220, y: 300 }, "long", { title: answers.work.trim(), area: "career" });
+      const n = makeNode("goal", { x: 540, y: 300 }, "long", { title: answers.work.trim(), area: "career" });
       nodes.push(n);
       edges.push(makeEdge(n.id, vision.id));
     }

@@ -70,12 +70,12 @@ export function derive(nodes: GoalNode[], edges: GoalEdge[]): Derived {
 }
 
 /**
- * Organiza o mapa da esquerda (agora) para a direita (onde quero chegar).
+ * Organiza o mapa do destino (visão, à esquerda) para o presente (ações, à direita).
  * As alternativas não influenciam a hierarquia, só ficam próximas.
  */
 export function autoLayout(nodes: GoalNode[], edges: GoalEdge[]): GoalNode[] {
   const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankdir: "LR", nodesep: 36, ranksep: 110, marginx: 40, marginy: 40 });
+  g.setGraph({ rankdir: "RL", nodesep: 36, ranksep: 110, marginx: 40, marginy: 40 });
   g.setDefaultEdgeLabel(() => ({}));
 
   for (const n of nodes) {
@@ -97,7 +97,7 @@ export function autoLayout(nodes: GoalNode[], edges: GoalEdge[]): GoalNode[] {
   });
 }
 
-const sizeOf = (n: GoalNode) => ({
+export const sizeOf = (n: GoalNode) => ({
   w: n.measured?.width ?? (n.data.kind === "vision" ? VISION_WIDTH : NODE_WIDTH),
   h: n.measured?.height ?? 116,
 });
@@ -121,3 +121,4 @@ export function avoidOverlaps(fresh: GoalNode[], existing: GoalNode[], gap = 18)
     return { ...n, position: pos };
   });
 }
+

@@ -67,8 +67,8 @@ export const STATUSES: Record<Status, { label: string }> = {
 export const STATUS_ORDER: Status[] = ["todo", "doing", "done", "paused"];
 
 export const EDGE_KINDS: Record<EdgeKind, { label: string; hint: string }> = {
-  contributes: { label: "Contribui para", hint: "O progresso da origem soma no destino" },
-  precedes: { label: "Pré-requisito de", hint: "A origem precisa estar concluída antes" },
+  contributes: { label: "Precisa de", hint: "O progresso do item da direita soma neste" },
+  precedes: { label: "Precisa antes", hint: "Este só começa depois que o outro estiver concluído" },
   alternative: { label: "Alternativa a", hint: "Caminho alternativo (plano B)" },
 };
 

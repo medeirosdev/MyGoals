@@ -1,7 +1,7 @@
 import { useReactFlow } from "@xyflow/react";
 import { useCallback } from "react";
 import { create } from "zustand";
-import { autoLayout, NODE_WIDTH } from "./graph";
+import { autoLayout, NODE_WIDTH, sizeOf } from "./graph";
 import { useStore } from "./store";
 import type { GoalData, GoalEdge, GoalNode, Horizon, NodeKind } from "./types";
 
@@ -41,7 +41,7 @@ export function useCanvasActions() {
     [centerPosition],
   );
 
-  /** Cria um item que contribui para `parentId`, posicionado à esquerda dele. */
+  /** Cria um item de que `parentId` precisa, posicionado à direita dele. */
   const addChild = useCallback(
     (parentId: string) => {
       const board = activeBoard();
@@ -50,7 +50,7 @@ export function useCanvasActions() {
       const siblings = board.edges.filter((e) => e.target === parentId && e.data?.kind !== "alternative").length;
       const spec = childSpec(parent.data);
       const position = {
-        x: parent.position.x - NODE_WIDTH - 110,
+        x: parent.position.x + sizeOf(parent).w + 110,
         y: parent.position.y + siblings * 118 - (siblings > 0 ? 40 : 0),
       };
       useStore.getState().addNode({
