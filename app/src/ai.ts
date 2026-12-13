@@ -36,6 +36,8 @@ export interface AiNewNode {
   description: string;
   connect_to: string;
   edge_kind: EdgeKind;
+  /** itens, quando kind = list */
+  items: string[];
 }
 
 export interface AiUpdate {
@@ -84,7 +86,7 @@ export const REPLY_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["ref", "title", "kind", "horizon", "area", "description", "connect_to", "edge_kind"],
+        required: ["ref", "title", "kind", "horizon", "area", "description", "connect_to", "edge_kind", "items"],
         properties: {
           ref: str,
           title: str,
@@ -94,6 +96,7 @@ export const REPLY_SCHEMA = {
           description: str,
           connect_to: str,
           edge_kind: { type: "string", enum: Object.keys(EDGE_KINDS) },
+          items: { type: "array", items: str },
         },
       },
     },
@@ -160,6 +163,12 @@ function describeNode(id: string, d: GoalData, progress?: number, tags: Tag[] = 
   if (d.description) parts.push(`  descrição: ${d.description}`);
   if (d.why) parts.push(`  por quê: ${d.why}`);
   if (d.metric) parts.push(`  métrica: ${d.metric}`);
+  if (d.kind === "list" && d.items?.length) {
+    parts.push(`  itens: ${d.items.map((i) => `${i.done ? "[x]" : "[ ]"} ${i.text}`).join("; ")}`);
+  }
+  if (d.kind === "metric") parts.push(`  valor: ${d.current ?? 0}${d.target ? ` de ${d.target}` : ""} ${d.unit ?? ""}`.trimEnd());
+  if (d.url) parts.push(`  link: ${d.url}`);
+  if (d.plan) parts.push(`  plano B: ${d.plan}`);
   if (d.deadline) parts.push(`  prazo: ${d.deadline}`);
   if (progress !== undefined && progress > 0) parts.push(`  progresso: ${Math.round(progress * 100)}%`);
   return parts.join("\n");
@@ -209,7 +218,8 @@ Você não executa ferramentas nem mexe em arquivos: apenas responde no formato 
 A pessoa decide tudo: suas sugestões só entram no mapa se ela aceitar.
 
 Como o mapa funciona:
-- Tipos de nó: vision (visão de vida), goal (meta, com horizonte long=grande 3–10 anos, mid=média ~1 ano, short=pequena mês/trimestre), milestone (marco), action (ação única), habit (hábito recorrente), decision (bifurcação).
+- Tipos de nó: vision (visão de vida), goal (meta, com horizonte long=grande 3–10 anos, mid=média ~1 ano, short=pequena mês/trimestre), milestone (marco), action (ação única), habit (hábito recorrente), decision (bifurcação), list (checklist com vários itens pequenos: preencha "items"), metric (indicador numérico rumo a um alvo), note (nota livre), resource (curso, livro, link ou pessoa), obstacle (algo que pode atrapalhar; descreva o plano B em "description").
+- "items" só vale para kind = list; nos outros tipos use [].
 - Áreas: ${Object.entries(AREAS).map(([k, v]) => `${k}=${v.label}`).join(", ")}.
 - Ligações "A --contributes--> B": A contribui para B. "A --precedes--> B": A é pré-requisito de B. "A --alternative--> B": caminhos alternativos.
 - Tags são marcadores livres que a pessoa usa (ex.: "Precisa de Pós"); leve-as em conta, mas não invente tags novas.

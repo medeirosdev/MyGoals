@@ -365,7 +365,11 @@ function materialize(items: AiNewNode[], board: { nodes: GoalNode[]; edges: Goal
     const node = makeNode(it.kind, { x: 0, y: 0 }, horizon, {
       title: it.title,
       area: AREAS[it.area] ? it.area : "general",
-      description: it.description,
+      description: it.kind === "obstacle" ? "" : it.description,
+      ...(it.kind === "obstacle" && it.description ? { plan: it.description } : {}),
+      ...(it.kind === "list"
+        ? { items: (it.items ?? []).filter(Boolean).map((t) => ({ id: nanoid(6), text: t, done: false })) }
+        : {}),
     });
     if (it.ref) refIds[it.ref] = node.id;
     return { it, node };
@@ -470,6 +474,14 @@ function NewNodes({
               </div>
               <div className="t">{it.title}</div>
               {it.description && <div className="d">{it.description}</div>}
+              {it.kind === "list" && it.items?.length > 0 && (
+                <ul className="sugg-items">
+                  {it.items.slice(0, 6).map((t, k) => (
+                    <li key={k}>{t}</li>
+                  ))}
+                  {it.items.length > 6 && <li>+ {it.items.length - 6}…</li>}
+                </ul>
+              )}
             </div>
             {state ? (
               <span className="status">{state === "applied" ? "adicionado" : "descartado"}</span>
