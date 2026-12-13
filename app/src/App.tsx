@@ -103,6 +103,16 @@ function Shell() {
         redo();
         return;
       }
+      if (mod && e.key.toLowerCase() === "a" && !isTyping(e.target)) {
+        e.preventDefault();
+        useStore.getState().selectAll();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "d" && !isTyping(e.target)) {
+        e.preventDefault();
+        useStore.getState().duplicateSelection();
+        return;
+      }
       if (mod && e.key === "j") {
         e.preventDefault();
         const s = useStore.getState();

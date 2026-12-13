@@ -5,11 +5,12 @@ import {
   Controls,
   MiniMap,
   ReactFlow,
+  SelectionMode,
   type NodeTypes,
   type EdgeTypes,
 } from "@xyflow/react";
-import { LayoutGrid, Maximize } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ChevronDown, Keyboard, LayoutGrid, Maximize } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { AREAS, HORIZONS, KINDS } from "../constants";
 import { useCanvasActions } from "../hooks";
 import { useActiveBoard, useStore } from "../store";
@@ -27,6 +28,8 @@ interface PaletteItem {
   label: string;
   key: string;
   tag?: string;
+  /** fica no menu "Mais" */
+  more?: boolean;
 }
 
 export const PALETTE: PaletteItem[] = [
@@ -34,10 +37,15 @@ export const PALETTE: PaletteItem[] = [
   { kind: "goal", horizon: "long", label: "Meta", tag: "G", key: "1" },
   { kind: "goal", horizon: "mid", label: "Meta", tag: "M", key: "2" },
   { kind: "goal", horizon: "short", label: "Meta", tag: "P", key: "3" },
-  { kind: "milestone", label: "Marco", key: "K" },
   { kind: "action", label: "Ação", key: "A" },
   { kind: "habit", label: "Hábito", key: "H" },
-  { kind: "decision", label: "Decisão", key: "D" },
+  { kind: "list", label: "Lista", key: "T" },
+  { kind: "milestone", label: "Marco", key: "K", more: true },
+  { kind: "decision", label: "Decisão", key: "D", more: true },
+  { kind: "metric", label: "Indicador", key: "I", more: true },
+  { kind: "note", label: "Nota", key: "N", more: true },
+  { kind: "resource", label: "Recurso", key: "R", more: true },
+  { kind: "obstacle", label: "Obstáculo", key: "O", more: true },
 ];
 
 export function Canvas() {
@@ -49,6 +57,23 @@ export function Canvas() {
   const setViewport = useStore((s) => s.setViewport);
   const addNode = useStore((s) => s.addNode);
   const { addAtCenter, organize, fit, rf } = useCanvasActions();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !moreRef.current?.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", close);
+    };
+  }, [moreOpen]);
 
   // Ao trocar de mapa: restaura a câmera salva ou enquadra tudo.
   const lastBoard = useRef<string | null>(null);
@@ -70,7 +95,7 @@ export function Canvas() {
   };
 
   return (
-    <div className="canvas" onDoubleClick={onDoubleClick}>
+    <div className="canvas" onDoubleClick={onDoubleClick} onContextMenu={(e) => e.preventDefault()}>
       <EdgeMarkers />
         <ReactFlow<GoalNodeType, GoalEdge>
           nodes={board.nodes}
@@ -87,6 +112,10 @@ export function Canvas() {
           connectionLineType={ConnectionLineType.Bezier}
           deleteKeyCode={["Backspace", "Delete"]}
           multiSelectionKeyCode={["Shift", "Meta", "Control"]}
+          // Arrastar no fundo seleciona vários; a tela se move com o botão do meio, o direito ou Espaço.
+          selectionOnDrag
+          panOnDrag={[1, 2]}
+          selectionMode={SelectionMode.Partial}
           zoomOnDoubleClick={false}
           minZoom={0.15}
           maxZoom={2.5}
@@ -106,20 +135,10 @@ export function Canvas() {
 
       {board.nodes.length === 0 && <Onboarding key={board.id} />}
 
-      <div className="hint-bar">
-        <span>
-          <span className="kbd">Duplo clique</span> nova meta
-        </span>
-        <span>
-          <span className="kbd">Tab</span> quebrar em partes
-        </span>
-        <span>
-          <span className="kbd">Ctrl Z</span> desfazer
-        </span>
-      </div>
+      <ShortcutsHelp />
 
       <div className="palette">
-        {PALETTE.map((item) => {
+        {PALETTE.filter((p) => !p.more).map((item) => {
           const Icon = KINDS[item.kind].icon;
           const title = item.horizon
             ? `${HORIZONS[item.horizon].label} (${HORIZONS[item.horizon].hint}) · tecla ${item.key}`
@@ -137,6 +156,40 @@ export function Canvas() {
             </button>
           );
         })}
+        <div className="more-wrap" ref={moreRef}>
+          <button
+            className={`palette-btn ${moreOpen ? "on" : ""}`}
+            title="Mais tipos: marco, decisão, indicador, nota, recurso, obstáculo"
+            onClick={() => setMoreOpen((o) => !o)}
+          >
+            <span className="lbl">Mais</span>
+            <ChevronDown />
+          </button>
+          {moreOpen && (
+            <div className="more-menu">
+              {PALETTE.filter((p) => p.more).map((item) => {
+                const Icon = KINDS[item.kind].icon;
+                return (
+                  <button
+                    key={item.kind}
+                    className="more-item"
+                    onClick={() => {
+                      addAtCenter(item.kind, item.horizon);
+                      setMoreOpen(false);
+                    }}
+                  >
+                    <Icon />
+                    <span className="more-text">
+                      <span className="t">{item.label}</span>
+                      <span className="h">{KINDS[item.kind].hint}</span>
+                    </span>
+                    <span className="kbd">{item.key}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
         <span className="sep" />
         <button className="palette-btn" title="Organizar automaticamente · tecla L" onClick={organize}>
           <LayoutGrid />
@@ -146,6 +199,58 @@ export function Canvas() {
           <Maximize />
         </button>
       </div>
+    </div>
+  );
+}
+
+const SHORTCUTS: [string, string][] = [
+  ["Arrastar no fundo", "Selecionar vários cards"],
+  ["Ctrl / Shift + clique", "Adicionar ou tirar da seleção"],
+  ["Espaço + arrastar", "Mover a tela (ou botão do meio / direito)"],
+  ["Roda do mouse", "Zoom"],
+  ["Duplo clique no fundo", "Nova meta pequena"],
+  ["Tab", "Quebrar o card selecionado em partes"],
+  ["V  1  2  3  A  H  T", "Visão, Meta G/M/P, Ação, Hábito, Lista"],
+  ["K  D  I  N  R  O", "Marco, Decisão, Indicador, Nota, Recurso, Obstáculo"],
+  ["L  /  F", "Organizar  /  Enquadrar tudo"],
+  ["Ctrl A  /  Ctrl D", "Selecionar tudo  /  Duplicar seleção"],
+  ["Delete", "Excluir seleção"],
+  ["Ctrl Z  /  Ctrl Shift Z", "Desfazer  /  Refazer"],
+  ["Ctrl J", "Abrir o assistente"],
+];
+
+function ShortcutsHelp() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div className="help" ref={ref}>
+      {open && (
+        <div className="help-panel">
+          <span className="eyebrow">Atalhos</span>
+          {SHORTCUTS.map(([k, v]) => (
+            <div className="help-row" key={k}>
+              <span className="kbd">{k}</span>
+              <span>{v}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <button className={`btn btn-sm ${open ? "btn-ghost active" : "btn-ghost"}`} onClick={() => setOpen((o) => !o)}>
+        <Keyboard /> <span className="help-lbl">Atalhos</span>
+      </button>
     </div>
   );
 }

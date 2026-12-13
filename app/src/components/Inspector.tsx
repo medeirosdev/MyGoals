@@ -1,4 +1,13 @@
-import { ArrowRight, GitBranchPlus, MessageCircleQuestion, MousePointerClick, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  Copy,
+  GitBranchPlus,
+  MessageCircleQuestion,
+  MousePointerClick,
+  ShieldAlert,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useContext } from "react";
 import type { AiMode } from "../ai";
 import {
@@ -8,6 +17,7 @@ import {
   EDGE_ORDER,
   HORIZON_ORDER,
   HORIZONS,
+  INFO_KINDS,
   KIND_ORDER,
   KINDS,
   STATUS_ORDER,
@@ -18,6 +28,7 @@ import { useActiveBoard, useStore } from "../store";
 import type { GoalEdge, GoalNode } from "../types";
 import { useAiRequest } from "./AiPanel";
 import { DerivedContext } from "./GoalNode";
+import { KindFields } from "./KindFields";
 import { TagPicker } from "./Tags";
 
 export function Inspector() {
@@ -63,6 +74,16 @@ function NodeInspector({ node }: { node: GoalNode }) {
   const parts = board.edges.filter((e) => e.target === node.id && (e.data?.kind ?? "contributes") === "contributes").length;
 
   const ask = (mode: AiMode) => requestAi(mode, node.id);
+  const info = INFO_KINDS.has(d.kind);
+  const items = d.items ?? [];
+  const progressText =
+    parts > 0
+      ? `Calculado a partir de ${parts} ${parts === 1 ? "parte que contribui" : "partes que contribuem"} para este item.`
+      : d.kind === "list"
+        ? `${items.filter((i) => i.done).length} de ${items.length} itens feitos.`
+        : d.kind === "metric"
+          ? "Valor atual dividido pelo alvo."
+          : "";
 
   return (
     <div className="panel-body">
@@ -106,6 +127,8 @@ function NodeInspector({ node }: { node: GoalNode }) {
         </div>
       )}
 
+      <KindFields node={node} />
+
       <div className="field">
         <span className="eyebrow">Área da vida</span>
         <div className="chips">
@@ -118,27 +141,30 @@ function NodeInspector({ node }: { node: GoalNode }) {
         </div>
       </div>
 
-      <div className="field">
-        <span className="eyebrow">Status</span>
-        <div className="seg">
-          {STATUS_ORDER.map((s) => (
-            <button key={s} className={d.status === s ? "active" : ""} onClick={() => change({ status: s })}>
-              {STATUSES[s].label}
-            </button>
-          ))}
+      {!info && (
+        <div className="field">
+          <span className="eyebrow">Status</span>
+          <div className="seg">
+            {STATUS_ORDER.map((s) => (
+              <button key={s} className={d.status === s ? "active" : ""} onClick={() => change({ status: s })}>
+                {STATUSES[s].label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {rolled && (
         <div className="progress-card">
           <span className="big">{progress}%</span>
           <span className="text">
-            Calculado a partir de {parts} {parts === 1 ? "parte que contribui" : "partes que contribuem"} para este item.
+            {progressText}
             {d.status === "done" && " Marcado como concluído manualmente."}
           </span>
         </div>
       )}
 
+      {d.kind !== "note" && (
       <div className="row">
         <div className="field">
           <span className="eyebrow">Prazo</span>
@@ -150,41 +176,50 @@ function NodeInspector({ node }: { node: GoalNode }) {
             onChange={(e) => set({ deadline: e.target.value })}
           />
         </div>
+        {!info && d.kind !== "metric" ? (
+          <div className="field">
+            <span className="eyebrow">Métrica de sucesso</span>
+            <input
+              className="input"
+              value={d.metric}
+              placeholder="Como saber que deu certo?"
+              onFocus={snapshot}
+              onChange={(e) => set({ metric: e.target.value })}
+            />
+          </div>
+        ) : (
+          <span />
+        )}
+      </div>
+      )}
+
+      {!info && (
         <div className="field">
-          <span className="eyebrow">Métrica de sucesso</span>
-          <input
-            className="input"
-            value={d.metric}
-            placeholder="Como saber que deu certo?"
+          <span className="eyebrow">Por que isso importa?</span>
+          <textarea
+            className="textarea"
+            rows={3}
+            value={d.why}
+            placeholder="A motivação real por trás disso. A Reflexão ajuda a descobrir."
             onFocus={snapshot}
-            onChange={(e) => set({ metric: e.target.value })}
+            onChange={(e) => set({ why: e.target.value })}
           />
         </div>
-      </div>
+      )}
 
-      <div className="field">
-        <span className="eyebrow">Por que isso importa?</span>
-        <textarea
-          className="textarea"
-          rows={3}
-          value={d.why}
-          placeholder="A motivação real por trás disso. A Reflexão ajuda a descobrir."
-          onFocus={snapshot}
-          onChange={(e) => set({ why: e.target.value })}
-        />
-      </div>
-
-      <div className="field">
-        <span className="eyebrow">Notas</span>
-        <textarea
-          className="textarea"
-          rows={3}
-          value={d.description}
-          placeholder="Detalhes, ideias, recursos…"
-          onFocus={snapshot}
-          onChange={(e) => set({ description: e.target.value })}
-        />
-      </div>
+      {d.kind !== "note" && (
+        <div className="field">
+          <span className="eyebrow">Notas</span>
+          <textarea
+            className="textarea"
+            rows={3}
+            value={d.description}
+            placeholder="Detalhes, ideias, recursos…"
+            onFocus={snapshot}
+            onChange={(e) => set({ description: e.target.value })}
+          />
+        </div>
+      )}
 
       <div className="divider" />
 
@@ -207,9 +242,13 @@ function NodeInspector({ node }: { node: GoalNode }) {
       </div>
 
       <div className="panel-actions">
+        {info ? (
+          <span />
+        ) : (
         <button className="btn" onClick={() => addChild(node.id)} title="Cria um item de que este precisa (Tab)">
           <GitBranchPlus /> Quebrar em partes <span className="kbd">Tab</span>
         </button>
+        )}
         <button className="btn btn-danger" onClick={() => remove([node.id], [])} title="Excluir (Delete)">
           <Trash2 />
         </button>
@@ -285,25 +324,89 @@ function EdgeInspector({ edge }: { edge: GoalEdge }) {
 
 function MultiInspector({ nodes, edges }: { nodes: GoalNode[]; edges: GoalEdge[] }) {
   const remove = useStore((s) => s.removeElements);
+  const updateMany = useStore((s) => s.updateMany);
+  const duplicate = useStore((s) => s.duplicateSelection);
+  const ids = nodes.map((n) => n.id);
+  const commonArea = nodes.length && nodes.every((n) => n.data.area === nodes[0].data.area) ? nodes[0].data.area : null;
+  const withStatus = nodes.filter((n) => !INFO_KINDS.has(n.data.kind));
+  const commonStatus =
+    withStatus.length && withStatus.every((n) => n.data.status === withStatus[0].data.status)
+      ? withStatus[0].data.status
+      : null;
+
   return (
     <div className="panel-body">
-      <div className="panel-empty">
+      <div className="multi-head">
         <MousePointerClick />
-        <h3>
-          {nodes.length} {nodes.length === 1 ? "item" : "itens"}
-          {edges.length > 0 && ` e ${edges.length} ${edges.length === 1 ? "ligação" : "ligações"}`}
-        </h3>
-        <p>Arraste para mover juntos, ou exclua a seleção.</p>
+        <div>
+          <h3>
+            {nodes.length} {nodes.length === 1 ? "card selecionado" : "cards selecionados"}
+            {edges.length > 0 && ` e ${edges.length} ${edges.length === 1 ? "ligação" : "ligações"}`}
+          </h3>
+          <p>Arraste qualquer um deles para mover todos juntos.</p>
+        </div>
+      </div>
+
+      {nodes.length > 0 && (
+        <>
+          <div className="field">
+            <span className="eyebrow">Área da vida de todos</span>
+            <div className="chips">
+              {AREA_ORDER.map((a) => (
+                <button
+                  key={a}
+                  className={`chip ${commonArea === a ? "active" : ""}`}
+                  onClick={() => updateMany(ids, { area: a })}
+                >
+                  <span className="dot" style={{ background: AREAS[a].color }} />
+                  {AREAS[a].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {withStatus.length > 0 && (
+            <div className="field">
+              <span className="eyebrow">Status de todos</span>
+              <div className="seg">
+                {STATUS_ORDER.map((s) => (
+                  <button
+                    key={s}
+                    className={commonStatus === s ? "active" : ""}
+                    onClick={() =>
+                      updateMany(
+                        withStatus.map((n) => n.id),
+                        { status: s },
+                      )
+                    }
+                  >
+                    {STATUSES[s].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="panel-actions">
+        {nodes.length > 0 ? (
+          <button className="btn" onClick={duplicate} title="Duplicar (Ctrl+D)">
+            <Copy /> Duplicar <span className="kbd">Ctrl D</span>
+          </button>
+        ) : (
+          <span />
+        )}
         <button
           className="btn btn-danger"
           onClick={() =>
             remove(
-              nodes.map((n) => n.id),
+              ids,
               edges.map((e) => e.id),
             )
           }
         >
-          <Trash2 /> Excluir seleção
+          <Trash2 /> Excluir
         </button>
       </div>
     </div>
