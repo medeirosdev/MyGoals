@@ -7,7 +7,8 @@ Desktop para **Linux e Windows** (Tauri 2 + React + React Flow). Os dados ficam 
 ## Como usar
 
 - **Primeira vez:** responda as 3 perguntas (Onde quero chegar? O que gostaria de fazer da vida? Com o que gostaria de trabalhar?) e o primeiro esboço do mapa é criado.
-- **Criar itens:** use a paleta embaixo, dê um duplo clique no fundo ou use os atalhos.
+- **Criar itens:** use a paleta embaixo (os tipos menos usados ficam em **Mais**), dê um duplo clique no fundo ou use os atalhos.
+- **Selecionar vários:** arraste no fundo do mapa para desenhar uma caixa de seleção, ou use Ctrl/Shift + clique. Depois é só arrastar qualquer um para mover todos juntos. Com vários selecionados, os detalhes permitem mudar área e status de todos, duplicar (`Ctrl+D`) ou excluir. Para mover a tela: Espaço + arrastar, ou o botão do meio/direito do mouse.
 - **Quebrar uma meta:** selecione o item e aperte **Tab**. Isso cria, à direita, uma parte menor já ligada a ele (Visão → Meta grande → média → pequena → Ação).
 - **Ligar itens:** toda seta se lê como **"precisa de"**. Arraste da bolinha à direita de um item até o item de que ele precisa. Clique na ligação para mudar o tipo:
   - *Precisa de*: o progresso das partes sobe automaticamente até a visão.
@@ -18,14 +19,33 @@ Desktop para **Linux e Windows** (Tauri 2 + React + React Flow). Os dados ficam 
 - **Áreas da vida:** clique numa área na barra lateral para destacá-la no mapa.
 - **Tags:** até 3 por card, cada uma com uma cor (ex.: "Precisa de Pós", "Urgente"). Crie digitando no campo **Tags** dos detalhes; as tags ficam numa biblioteca compartilhada entre todos os mapas. Clique numa tag do card para renomear, trocar a cor ou excluir (vale para todos os cards). Na barra lateral, clique numa tag para destacar no mapa os cards que a têm.
 
+### Tipos de card
+
+| Tipo | Para quê | Progresso |
+|---|---|---|
+| **Visão** | Onde você quer chegar | Média das partes |
+| **Meta** (grande, média, pequena) | Um resultado concreto, de 3–10 anos até um trimestre | Média das partes |
+| **Ação** / **Hábito** / **Marco** | Algo para fazer, repetir ou um ponto de checagem | Concluído ou não |
+| **Lista** | Vários mini itens marcáveis dentro do mesmo card (ex.: passos de uma inscrição) | Itens marcados / total |
+| **Indicador** | Um número rumo a um alvo (R$ guardados, livros lidos, kg), com botões − e + no card | Atual / alvo |
+| **Decisão** | Uma bifurcação, com um caminho por ligação | Média das partes |
+| **Nota** | Ideia, reflexão ou lembrete solto | — |
+| **Recurso** | Curso, livro, link ou pessoa; o link abre no navegador | — |
+| **Obstáculo** | O que pode atrapalhar, com o plano B | — |
+
+Notas, recursos e obstáculos são informativos: não têm status e não entram na média de progresso.
+
 ### Atalhos
+
+O botão **Atalhos**, no canto inferior esquerdo do mapa, mostra todos.
 
 | Tecla | Ação |
 |---|---|
-| `V` `1` `2` `3` `K` `A` `H` `D` | Visão, Meta grande/média/pequena, Marco, Ação, Hábito, Decisão |
+| `V` `1` `2` `3` `A` `H` `T` | Visão, Meta grande/média/pequena, Ação, Hábito, Lista |
+| `K` `D` `I` `N` `R` `O` | Marco, Decisão, Indicador, Nota, Recurso, Obstáculo |
 | `Tab` | Quebrar o item selecionado em partes |
-| `L` | Organizar automaticamente |
-| `F` | Enquadrar tudo |
+| `L` / `F` | Organizar automaticamente / Enquadrar tudo |
+| `Ctrl+A` / `Ctrl+D` | Selecionar tudo / Duplicar seleção |
 | `Delete` | Excluir seleção |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Desfazer / refazer |
 | `Ctrl+J` | Abrir/fechar o assistente |
@@ -41,7 +61,7 @@ Escolha qual usar no canto inferior esquerdo. São três modos:
 
 | Modo | O que faz |
 |---|---|
-| **Planejamento** | Quebra metas em metas médias, pequenas, marcos e ações, já conectados. Você aceita uma por uma ou todas. |
+| **Planejamento** | Quebra metas em metas médias, pequenas, marcos, ações, listas (já com os itens) e obstáculos, já conectados. Você aceita uma por uma ou todas. |
 | **Reflexão** | Pergunta "por quê?" várias vezes (5 porquês) e, no fim, sugere o texto do campo "Por que isso importa?". |
 | **Crítica** | Revisão honesta: metas vagas, prazos irreais, lacunas, conflitos entre áreas, falta de plano B. |
 
