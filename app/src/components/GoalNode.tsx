@@ -1,10 +1,11 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { CalendarDays, Check, Lock, Pause, Ruler } from "lucide-react";
 import { createContext, memo, useContext } from "react";
-import { AREAS, KINDS, kindLabel } from "../constants";
+import { AREAS, INFO_KINDS, KINDS, kindLabel } from "../constants";
 import type { Derived } from "../graph";
 import { useStore } from "../store";
 import type { GoalNode as GoalNodeType, Tag } from "../types";
+import { NodeBody } from "./NodeBody";
 import { TagPill } from "./Tags";
 
 export const DerivedContext = createContext<Derived>({
@@ -43,7 +44,8 @@ function GoalNodeView({ id, data, selected }: NodeProps<GoalNodeType>) {
   const progress = derived.progress.get(id) ?? 0;
   const rolled = derived.rolled.has(id);
   const blocked = derived.blocked.has(id);
-  const done = data.status === "done";
+  const info = INFO_KINDS.has(data.kind);
+  const done = !info && data.status === "done";
   const deadline = data.deadline ? formatDeadline(data.deadline) : null;
   const leaf = data.kind === "action" || data.kind === "habit" || data.kind === "milestone";
   const small = leaf || (data.kind === "goal" && data.horizon === "short");
@@ -103,15 +105,17 @@ function GoalNodeView({ id, data, selected }: NodeProps<GoalNodeType>) {
         </div>
       )}
 
-      {(deadline || data.metric || blocked || data.status !== "todo") && (
+      <NodeBody id={id} data={data} selected={!!selected} />
+
+      {(deadline || data.metric || blocked || (!info && data.status !== "todo")) && (
         <div className="gnode-meta">
           {done && (
             <span className="pill success">
               <Check /> Concluído
             </span>
           )}
-          {data.status === "doing" && <span className="pill doing">Em andamento</span>}
-          {data.status === "paused" && (
+          {!info && data.status === "doing" && <span className="pill doing">Em andamento</span>}
+          {!info && data.status === "paused" && (
             <span className="pill">
               <Pause /> Pausado
             </span>

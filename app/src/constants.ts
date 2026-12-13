@@ -1,9 +1,14 @@
 import {
+  BookOpen,
   Compass,
   Flag,
+  Gauge,
   GitFork,
+  ListChecks,
   Mountain,
   Repeat,
+  StickyNote,
+  TriangleExclamationPoint,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -22,9 +27,29 @@ export const KINDS: Record<NodeKind, KindMeta> = {
   action: { label: "Ação", icon: Zap, hint: "Algo que se faz uma vez" },
   habit: { label: "Hábito", icon: Repeat, hint: "Algo que se repete" },
   decision: { label: "Decisão", icon: GitFork, hint: "Uma bifurcação: caminhos possíveis" },
+  list: { label: "Lista", icon: ListChecks, hint: "Vários itens pequenos, cada um marcável" },
+  metric: { label: "Indicador", icon: Gauge, hint: "Um número rumo a um alvo (ex.: R$ guardados, livros lidos)" },
+  note: { label: "Nota", icon: StickyNote, hint: "Ideia, reflexão ou lembrete solto" },
+  resource: { label: "Recurso", icon: BookOpen, hint: "Curso, livro, link ou pessoa que ajuda" },
+  obstacle: { label: "Obstáculo", icon: TriangleExclamationPoint, hint: "O que pode atrapalhar, e o plano B" },
 };
 
-export const KIND_ORDER: NodeKind[] = ["vision", "goal", "milestone", "action", "habit", "decision"];
+/** Tipos informativos: não têm status e não entram na média de progresso. */
+export const INFO_KINDS: ReadonlySet<NodeKind> = new Set<NodeKind>(["note", "resource", "obstacle"]);
+
+export const KIND_ORDER: NodeKind[] = [
+  "vision",
+  "goal",
+  "milestone",
+  "action",
+  "habit",
+  "decision",
+  "list",
+  "metric",
+  "note",
+  "resource",
+  "obstacle",
+];
 
 export const HORIZONS: Record<Horizon, { label: string; short: string; hint: string }> = {
   long: { label: "Meta grande", short: "Grande", hint: "3 a 10 anos" },
@@ -102,6 +127,11 @@ export function defaultData(kind: NodeKind, horizon: Horizon = "mid"): GoalData 
     action: "Nova ação",
     habit: "Novo hábito",
     decision: "Qual caminho seguir?",
+    list: "Nova lista",
+    metric: "Novo indicador",
+    note: "Nova nota",
+    resource: "Novo recurso",
+    obstacle: "Possível obstáculo",
   };
   return {
     title: titles[kind],
@@ -113,5 +143,6 @@ export function defaultData(kind: NodeKind, horizon: Horizon = "mid"): GoalData 
     why: "",
     metric: "",
     deadline: "",
+    ...(kind === "list" ? { items: [] } : {}),
   };
 }

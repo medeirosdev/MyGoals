@@ -458,7 +458,7 @@ button {
 
 /* Canvas estreito (painel direito aberto): paleta só com ícones, sem dicas */
 @container (max-width: 1080px) {
-  .hint-bar {
+  .canvas .help-lbl {
     display: none;
   }
 }
@@ -532,21 +532,44 @@ button {
   line-height: 14px;
 }
 
-.hint-bar {
+
+.help {
   position: absolute;
-  left: 16px;
+  left: 14px;
   bottom: 22px;
-  display: flex;
-  gap: 14px;
-  font-size: 11.5px;
-  color: var(--ink-tertiary);
-  z-index: 4;
-  pointer-events: none;
+  z-index: 8;
 }
-.hint-bar span {
-  display: inline-flex;
+.help > .btn {
+  background: rgba(20, 21, 22, 0.88);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-subtle);
+}
+.help-panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: 420px;
+  padding: 12px 14px;
+  background: var(--surface-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.help-row {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 10px;
   align-items: center;
-  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.help-row .kbd {
+  justify-self: start;
+  white-space: pre;
+  color: var(--ink-subtle);
 }
 
 /* ---------- React Flow (tema) ------------------------------------------ */
@@ -818,6 +841,371 @@ button {
 }
 .react-flow.connecting .gnode-handle.react-flow__handle {
   opacity: 1;
+}
+
+/* ---------- tipos novos no card ------------------------------------------ */
+
+.gnode.list,
+.gnode.note {
+  width: 264px;
+}
+.gnode.note {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+}
+.gnode.obstacle {
+  border-color: rgba(214, 162, 74, 0.35);
+}
+.gnode.obstacle .gnode-head svg {
+  color: var(--warning);
+}
+.gnode.obstacle.selected {
+  border-color: var(--primary);
+}
+
+.gnode-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.gnode-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.gnode-item:hover {
+  background: var(--surface-3);
+}
+.gnode-item .check {
+  margin-top: 1px;
+  width: 14px;
+  height: 14px;
+}
+.gnode-item .check svg {
+  width: 9px;
+  height: 9px;
+}
+.gnode-item .txt {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+.gnode-item.done .txt {
+  color: var(--ink-tertiary);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-tertiary);
+}
+.gnode-list-empty,
+.gnode-list-more {
+  font-size: 11.5px;
+  color: var(--ink-tertiary);
+  padding: 2px 0;
+}
+.gnode-list-count {
+  font-size: 10.5px;
+  color: var(--ink-subtle);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.gnode-item-input {
+  margin-top: 4px;
+  height: 26px;
+  width: 100%;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  padding: 0 8px;
+  font-size: 12px;
+  outline: none;
+  cursor: text;
+}
+.gnode-item-input:focus {
+  border-style: solid;
+  border-color: var(--primary-focus);
+}
+.gnode-item-input::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.gnode-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+}
+.gnode-metric .cur {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+.gnode-metric .tgt {
+  font-size: 12px;
+  color: var(--ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.gnode-metric .steps {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.gnode:hover .gnode-metric .steps,
+.gnode.selected .gnode-metric .steps {
+  opacity: 1;
+}
+.gnode-metric .steps .icon-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--hairline-strong);
+}
+
+.gnode-note {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gnode-link {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-3);
+  color: var(--primary-hover);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gnode-link:hover {
+  border-color: var(--primary);
+}
+.gnode-link svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.gnode-plan {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gnode-plan .eyebrow {
+  font-size: 10px;
+  color: var(--warning);
+  margin-right: 4px;
+}
+
+/* ---------- editor de lista (inspetor) ----------------------------------- */
+
+.list-editor {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+.list-row:last-child {
+  border-bottom: none;
+}
+.list-row.done .list-text {
+  color: var(--ink-tertiary);
+  text-decoration: line-through;
+}
+.check-lg {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hairline-tertiary);
+  background: transparent;
+  padding: 0;
+}
+.check-lg:hover {
+  border-color: var(--ink-subtle);
+}
+.check-lg.on {
+  background: var(--success);
+  border-color: var(--success);
+}
+.check-lg svg {
+  width: 10px;
+  height: 10px;
+  color: #fff;
+}
+.list-text {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 5px 0;
+  resize: none;
+}
+.list-text::placeholder {
+  color: var(--ink-tertiary);
+}
+.list-acts {
+  display: flex;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.list-row:hover .list-acts,
+.list-row:focus-within .list-acts {
+  opacity: 1;
+}
+.list-acts .icon-btn {
+  width: 22px;
+  height: 22px;
+}
+.list-acts .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.list-acts .icon-btn svg {
+  width: 13px;
+  height: 13px;
+}
+.list-row.add {
+  background: var(--canvas);
+}
+.list-plus {
+  width: 15px;
+  height: 15px;
+  color: var(--ink-tertiary);
+  flex: none;
+  margin: 0 1px;
+}
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- menu "Mais" da paleta ---------------------------------------- */
+
+.more-wrap {
+  position: relative;
+}
+.palette-btn.on {
+  background: var(--surface-4);
+  color: var(--ink);
+}
+.more-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  padding: 5px;
+  background: var(--surface-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--edge-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  text-align: left;
+  color: var(--ink-muted);
+}
+.more-item:hover {
+  background: var(--surface-4);
+  color: var(--ink);
+}
+.more-item > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-subtle);
+  flex: none;
+}
+.more-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.more-text .t {
+  font-size: 13px;
+  font-weight: 500;
+}
+.more-text .h {
+  font-size: 11.5px;
+  color: var(--ink-tertiary);
+  line-height: 1.35;
+}
+
+/* ---------- seleção múltipla -------------------------------------------- */
+
+.multi-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+.multi-head > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--primary-hover);
+  flex: none;
+  margin-top: 2px;
+}
+.multi-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.multi-head p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-subtle);
 }
 
 /* ---------- tags -------------------------------------------------------- */
@@ -1489,6 +1877,13 @@ input[type="date"].input {
   padding-top: 2px;
 }
 
+.sugg-items {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--ink-subtle);
+  line-height: 1.5;
+}
 .crit {
   display: flex;
   gap: 10px;

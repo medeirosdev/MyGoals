@@ -1,6 +1,17 @@
 import type { Edge, Node, Viewport } from "@xyflow/react";
 
-export type NodeKind = "vision" | "goal" | "milestone" | "action" | "habit" | "decision";
+export type NodeKind =
+  | "vision"
+  | "goal"
+  | "milestone"
+  | "action"
+  | "habit"
+  | "decision"
+  | "list"
+  | "metric"
+  | "note"
+  | "resource"
+  | "obstacle";
 export type Horizon = "long" | "mid" | "short";
 export type Status = "todo" | "doing" | "done" | "paused";
 export type AreaId =
@@ -28,6 +39,22 @@ export interface GoalData extends Record<string, unknown> {
   deadline: string; // yyyy-mm-dd ou ""
   /** ids de tags da biblioteca global (no máximo MAX_TAGS) */
   tags?: string[];
+  /** Lista: mini itens marcáveis */
+  items?: ListItem[];
+  /** Indicador: valor atual, alvo e unidade (ex.: 12000 / 50000 "R$") */
+  current?: number;
+  target?: number;
+  unit?: string;
+  /** Recurso: link (curso, livro, site) */
+  url?: string;
+  /** Obstáculo: o que fazer se acontecer */
+  plan?: string;
+}
+
+export interface ListItem {
+  id: string;
+  text: string;
+  done: boolean;
 }
 
 export interface Tag {

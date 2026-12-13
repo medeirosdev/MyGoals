@@ -13,6 +13,7 @@ import type {
   GoalNode,
   Horizon,
   LinkData,
+  ListItem,
   NodeKind,
   Settings,
   Tag,
@@ -58,6 +59,11 @@ interface State {
   }) => string;
   updateNode: (id: string, patch: Partial<GoalData>) => void;
   updateEdge: (id: string, patch: Partial<LinkData>) => void;
+  /** Altera os itens de uma lista. `record` = registrar no desfazer. */
+  updateItems: (nodeId: string, fn: (items: ListItem[]) => ListItem[], record?: boolean) => void;
+  updateMany: (ids: string[], patch: Partial<GoalData>) => void;
+  selectAll: () => void;
+  duplicateSelection: () => void;
   removeElements: (nodeIds: string[], edgeIds: string[]) => void;
   setPositions: (nodes: GoalNode[]) => void;
   insertMany: (nodes: GoalNode[], edges: GoalEdge[]) => void;
@@ -230,6 +236,53 @@ export const useStore = create<State>((set, get) => {
       patchBoard((b) => ({
         nodes: b.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...patch } } : n)),
       })),
+
+    updateItems: (nodeId, fn, record = true) => {
+      const node = active()?.nodes.find((n) => n.id === nodeId);
+      if (!node) return;
+      if (record) get().snapshot();
+      get().updateNode(nodeId, { items: fn(node.data.items ?? []) });
+    },
+
+    updateMany: (ids, patch) => {
+      get().snapshot();
+      const set_ = new Set(ids);
+      patchBoard((b) => ({
+        nodes: b.nodes.map((n) => (set_.has(n.id) ? { ...n, data: { ...n.data, ...patch } } : n)),
+      }));
+    },
+
+    selectAll: () =>
+      patchBoard((b) => ({
+        nodes: b.nodes.map((n) => (n.selected ? n : { ...n, selected: true })),
+        edges: b.edges.map((e) => (e.selected ? { ...e, selected: false } : e)),
+      })),
+
+    /** Duplica os cards selecionados (e as ligações entre eles), deslocados um pouco. */
+    duplicateSelection: () => {
+      const b = active();
+      const chosen = b?.nodes.filter((n) => n.selected) ?? [];
+      if (!b || chosen.length === 0) return;
+      get().snapshot();
+      const ids = new Map(chosen.map((n) => [n.id, `n-${nanoid(8)}`]));
+      const copies: GoalNode[] = chosen.map((n) => ({
+        ...n,
+        id: ids.get(n.id)!,
+        position: { x: n.position.x + 40, y: n.position.y + 40 },
+        selected: true,
+        data: {
+          ...n.data,
+          items: n.data.items?.map((i) => ({ ...i, id: nanoid(6) })),
+        },
+      }));
+      const edgeCopies = b.edges
+        .filter((e) => ids.has(e.source) && ids.has(e.target))
+        .map((e) => ({ ...e, id: `e-${nanoid(8)}`, source: ids.get(e.source)!, target: ids.get(e.target)!, selected: false }));
+      patchBoard((bb) => ({
+        nodes: [...bb.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)), ...copies],
+        edges: [...bb.edges.map((e) => (e.selected ? { ...e, selected: false } : e)), ...edgeCopies],
+      }));
+    },
 
     updateEdge: (id, patch) =>
       patchBoard((b) => ({

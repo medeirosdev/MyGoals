@@ -1,4 +1,5 @@
 import dagre from "@dagrejs/dagre";
+import { INFO_KINDS } from "./constants";
 import type { GoalEdge, GoalNode } from "./types";
 
 export const NODE_WIDTH = 248;
@@ -7,7 +8,7 @@ export const VISION_WIDTH = 288;
 export interface Derived {
   /** 0..1 */
   progress: Map<string, number>;
-  /** true quando a meta tem contribuições abaixo dela (o progresso é calculado) */
+  /** nós cujo progresso é calculado (partes, itens de lista ou indicador): mostram barra */
   rolled: Set<string>;
   /** ids de nós que esperam um pré-requisito ainda não concluído */
   blocked: Set<string>;
@@ -16,6 +17,8 @@ export interface Derived {
 /**
  * Progresso sobe pelas ligações "contribui para": uma meta vale a média das partes
  * que contribuem para ela. Concluir manualmente sempre vale 100%.
+ * Sem partes: a lista vale itens marcados / total e o indicador vale atual / alvo.
+ * Notas, recursos e obstáculos são informativos e ficam fora da média.
  */
 export function derive(nodes: GoalNode[], edges: GoalEdge[]): Derived {
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -43,15 +46,22 @@ export function derive(nodes: GoalNode[], edges: GoalEdge[]): Derived {
     if (visiting.has(id)) return node.data.status === "done" ? 1 : 0; // ciclo
     visiting.add(id);
     let value: number;
-    const parts = contributors.get(id) ?? [];
-    if (node.data.status === "done") {
+    const d = node.data;
+    const parts = (contributors.get(id) ?? []).filter((p) => !INFO_KINDS.has(byId.get(p)!.data.kind));
+    const items = d.kind === "list" ? (d.items ?? []) : [];
+    const hasTarget = d.kind === "metric" && (d.target ?? 0) > 0;
+    if (d.status === "done") {
       value = 1;
     } else if (parts.length > 0) {
       value = parts.reduce((sum, p) => sum + calc(p), 0) / parts.length;
+    } else if (items.length > 0) {
+      value = items.filter((i) => i.done).length / items.length;
+    } else if (hasTarget) {
+      value = Math.max(0, Math.min(1, (d.current ?? 0) / d.target!));
     } else {
       value = 0;
     }
-    if (parts.length > 0) rolled.add(id);
+    if (parts.length > 0 || items.length > 0 || hasTarget) rolled.add(id);
     visiting.delete(id);
     progress.set(id, value);
     return value;
